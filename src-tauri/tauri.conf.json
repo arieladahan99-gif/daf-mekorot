@@ -27,16 +27,30 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis", "msi"],
+    "targets": [
+      "nsis",
+      "msi"
+    ],
     "shortDescription": "ארגון מקורות תורניים והפקת דפי מקורות",
     "longDescription": "אפליקציה לאיסוף, ארגון, בירור והפקת מקורות תורניים.",
     "category": "Education",
     "windows": {
       "nsis": {
         "displayLanguageSelector": false,
-        "languages": ["Hebrew", "English"],
+        "languages": [
+          "Hebrew",
+          "English"
+        ],
         "installMode": "currentUser"
       }
-    }
+    },
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.png",
+      "icons/icon.ico",
+      "icons/icon.icns"
+    ]
   }
 }
