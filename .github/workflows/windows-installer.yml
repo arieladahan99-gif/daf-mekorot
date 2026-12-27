@@ -29,6 +29,8 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
       - name: Install dependencies
         run: npm install
+      - name: Generate application icons
+        run: npm run tauri -- icon public/icon.svg
       - name: Build Windows installers
         run: npm run tauri -- build
       - name: Upload installers
