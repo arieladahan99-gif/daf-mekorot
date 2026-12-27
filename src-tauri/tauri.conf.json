@@ -28,8 +28,7 @@
   "bundle": {
     "active": true,
     "targets": [
-      "nsis",
-      "msi"
+      "nsis"
     ],
     "shortDescription": "ארגון מקורות תורניים והפקת דפי מקורות",
     "longDescription": "אפליקציה לאיסוף, ארגון, בירור והפקת מקורות תורניים.",
