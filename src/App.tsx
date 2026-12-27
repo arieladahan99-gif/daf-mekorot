@@ -42,7 +42,39 @@ function App(){
   if(sefaria.status==='fulfilled'){const arr=sefaria.value?.hits?.hits||sefaria.value?.hits||[];for(const x of arr.slice(0,8)){const s=x._source||x;const ref=s.ref||s.title||s.heTitle||'תוצאה מספריא';hits.push({title:String(ref),snippet:String(s.content||s.he||s.exact||'נמצאה התאמה במאגר ספריא'),url:`https://www.sefaria.org/${encodeURIComponent(String(ref).replace(/ /g,'_'))}?lang=he`,provider:'ספריא'})}}
   setSearchHits(hits);if(!hits.length)setNotice('לא התקבלו תוצאות. נסה ניסוח קצר יותר או בדוק את המראה מקום ידנית.')
  }catch{setNotice('החיפוש לא הצליח. בדוק חיבור לאינטרנט ונסה שוב.')}finally{setBusy(false)}}
- const addHit=(h:SearchHit)=>{if(!activeId)return;update(p=>({...p,sources:[...p.sources,{...blankSource(h.title),url:h.url,provider:h.provider,quote:h.snippet}],updatedAt:new Date().toISOString()}));setNotice('התוצאה נוספה כטיוטה. יש לפתוח את הקישור ולאמת את נוסח המקור.')}
+ const fetchFullSourceText=async(h:SearchHit):Promise<string>=>{
+  if(h.provider==='ויקיטקסט'){
+   const path=new URL(h.url).pathname;
+   const title=decodeURIComponent(path.split('/wiki/')[1]||'').replace(/_/g,' ');
+   const api='https://he.wikisource.org/w/api.php?action=query&prop=extracts&explaintext=1&exsectionformat=plain&exchars=20000&titles='+encodeURIComponent(title)+'&format=json&origin=*';
+   const data=await fetch(api).then(r=>{if(!r.ok)throw new Error('wiki request failed');return r.json()});
+   const page=Object.values(data?.query?.pages||{})[0] as any;
+   const text=String(page?.extract||'').trim();
+   if(!text)throw new Error('No full text returned');
+   return text;
+  }
+  if(h.provider==='ספריא'){
+   const path=new URL(h.url).pathname.replace(/^\\/+|\\/+$/g,'');
+   const ref=decodeURIComponent(path.split('/')[0]||'').replace(/_/g,' ');
+   const data=await fetch('https://www.sefaria.org/api/texts/'+encodeURIComponent(ref)+'?context=0').then(r=>{if(!r.ok)throw new Error('sefaria request failed');return r.json()});
+   const flatten=(v:any):string=>Array.isArray(v)?v.map(flatten).filter(Boolean).join('\\n'):typeof v==='string'?v: v&&typeof v==='object'?Object.values(v).map(flatten).filter(Boolean).join('\\n'):'';
+   const text=flatten(data?.he).trim();
+   if(!text)throw new Error('No Hebrew text returned');
+   return text;
+  }
+  throw new Error('Unsupported source provider');
+ };
+ const addHit=async(h:SearchHit)=>{
+  if(!activeId)return;
+  setBusy(true);
+  try{
+   const fullText=await fetchFullSourceText(h);
+   update(p=>({...p,sources:[...p.sources,{...blankSource(h.title),url:h.url,provider:h.provider,quote:fullText}],updatedAt:new Date().toISOString()}));
+   setNotice('נוסח המקור המלא נשלף והוסף למסמך. יש לבדוק התאמה למראה המקום ולחתוך לגבול הציטוט המבוקש.');
+  }catch{
+   setNotice('לא הצלחתי לשלוף את נוסח המקור המלא. לא הוכנס snippet במקום ציטוט. פתח את המקור בקישור והעתק את הנוסח ידנית.');
+  }finally{setBusy(false)}
+ }
  const exportDocx=async()=>{if(!active)return;setBusy(true);try{
   const children:any[]=[new Paragraph({text:active.title,heading:HeadingLevel.TITLE,alignment:AlignmentType.RIGHT,bidirectional:true})]
   if(active.notes)children.push(new Paragraph({children:[new TextRun({text:active.notes,italics:true})],alignment:AlignmentType.RIGHT,bidirectional:true,spacing:{after:240}}))
