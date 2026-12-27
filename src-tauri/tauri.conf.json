@@ -1,0 +1,42 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "דפי מקורות",
+  "version": "0.3.0",
+  "identifier": "il.dafmekorot.desktop",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://127.0.0.1:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "דפי מקורות",
+        "width": 1280,
+        "height": 850,
+        "minWidth": 800,
+        "minHeight": 600,
+        "center": true,
+        "resizable": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "msi"],
+    "shortDescription": "ארגון מקורות תורניים והפקת דפי מקורות",
+    "longDescription": "אפליקציה לאיסוף, ארגון, בירור והפקת מקורות תורניים.",
+    "category": "Education",
+    "windows": {
+      "nsis": {
+        "displayLanguageSelector": false,
+        "languages": ["Hebrew", "English"],
+        "installMode": "currentUser"
+      }
+    }
+  }
+}
