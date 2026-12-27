@@ -57,7 +57,7 @@ function App(){
    ]})]});children.push(box)
   })
   children.push(new Paragraph({text:'טבלת מקורות וקישורים',heading:HeadingLevel.HEADING_1,pageBreakBefore:true,alignment:AlignmentType.RIGHT,bidirectional:true}))
-  const rows=[new TableRow({tableHeader:true,children:['מס׳','ציון המקור','מאגר','קישור'].map(t=>new TableCell({children:[new Paragraph({text:t,bold:true,alignment:AlignmentType.RIGHT,bidirectional:true})]}))})]
+  const rows=[new TableRow({tableHeader:true,children:['מס׳','ציון המקור','מאגר','קישור'].map(t=>new TableCell({children:[new Paragraph({children:[new TextRun({text:t,bold:true})],alignment:AlignmentType.RIGHT,bidirectional:true})]}))})]
   active.sources.forEach((s,i)=>rows.push(new TableRow({children:[String(i+1),s.text,s.provider||'לא אומת',s.url||'לא נמצא קישור'].map(t=>new TableCell({children:[new Paragraph({text:t,alignment:AlignmentType.RIGHT,bidirectional:true})]}))})))
   children.push(new Table({rows,width:{size:100,type:WidthType.PERCENTAGE},columnWidths:[700,3500,1400,4400]}))
   const doc=new Document({sections:[{properties:{page:{margin:{top:1134,bottom:1020,left:567,right:1985,gutter:0},size:{orientation:PageOrientation.PORTRAIT}}},children}]})
