@@ -18,7 +18,7 @@ export default defineConfig({
         start_url: '/',
         lang: 'he',
         dir: 'rtl',
-        icons: []
+        icons: [{ src: '/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }]
       }
     })
   ]
